@@ -1,0 +1,23 @@
+# docker-compose.yml
+version: "3.9"
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+    ports: ["11434:11434"]
+    volumes:
+      - ollama:/root/.ollama
+    # If you're truly offline, make sure models are already present in this volume.
+
+  app:
+    build: .
+    container_name: agentic-duet-app
+    depends_on: [ollama]
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - MAX_TURNS=16
+    ports: ["8000:8000"]
+
+volumes:
+  ollama:
